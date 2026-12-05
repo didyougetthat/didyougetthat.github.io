@@ -1,0 +1,639 @@
+/* The unit page as views (PLAN.md §2j Part B; his rulings LOG ENTRIES 225, 227; the look: round 2's "2B" drawings,
+   research_notes\Unit page design 2026-12\mockups\round2\). Only the unit page loads this file (library/templates/library/unit.html),
+   so no other page of the site changes. Like site.css it writes no hex colour: every colour comes from the tokens in themes.css;
+   the only literals are see-through white decorations on the hero band.
+   Phone first. Three parts: the page (compact head, the view row, the views), scripting on (one view at a time), board mode
+   (html[data-board], set by library/static/library/js/views.js from "?board=1"). */
+
+/* ---------- the compact head: one band, the board button beside the title (two lessons whole on a phone's first screen) ---------- */
+.unit-head-row {
+  padding-top: 0.25rem;
+}
+
+.unit-head-row .breadcrumb {
+  margin-bottom: 0.15rem;
+}
+
+.unit-head--compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.6rem 0.55rem 1rem;
+  border-radius: var(--radius-md);
+}
+
+.unit-head__text {
+  min-width: 0;
+}
+
+.unit-head--compact p {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.unit-head--compact h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 4.2vw, 2rem);
+  line-height: 1.15;
+}
+
+.unit-head__board {
+  flex: none;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--color-on-hero);
+  font-size: 0.95rem;
+}
+
+.unit-head__board:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.unit-head__board:focus-visible {
+  outline-color: var(--color-on-hero);
+}
+
+@media (min-width: 48rem) {
+  .unit-head--compact {
+    padding: 0.7rem 0.8rem 0.7rem 1.25rem;
+  }
+}
+
+/* a phone is never the board: there the board button is not drawn (the design tool's trial, LOG ENTRY 245) */
+@media (max-width: 40rem) {
+  .unit-head__board {
+    display: none;
+  }
+}
+
+/* ---------- the view row: one row, the counts in it; on a phone edge to edge, the icon and the count over the word ---------- */
+.views {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-top: 0.6rem;
+  padding: 0.4rem 0;
+  border-bottom: 2px solid var(--color-divider);
+  background: var(--color-bg);
+}
+
+.views__list {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  border: 2px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-surface);
+}
+
+.views__item {
+  display: flex;
+  flex: 1 1 auto;
+}
+
+.views__link {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 20px;
+  color: var(--color-text);
+  font-weight: 800;
+  line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.views__link:hover {
+  background: var(--color-surface-alt);
+}
+
+.views__link[aria-current="true"] {
+  background: var(--button-primary-bg);
+  box-shadow: var(--shadow-button);
+  color: var(--color-on-primary);
+}
+
+.views__link .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.views__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.views__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.375rem;
+  padding: 0 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.views__link[aria-current="true"] .views__count {
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--color-on-primary);
+}
+
+.views__count--board {
+  display: none;
+}
+
+@media (min-width: 50.0625rem) {
+  .views__top {
+    display: contents;
+  }
+
+  .views__link .icon {
+    order: 1;
+  }
+
+  .views__word {
+    order: 2;
+  }
+
+  .views__count {
+    order: 3;
+  }
+}
+
+@media (max-width: 50rem) {
+  .views .container {
+    width: 100%;
+    padding-inline: 4px;
+  }
+
+  .views__list {
+    padding: 2px;
+  }
+
+  .views__link {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 56px;
+    padding: 4px 2px;
+    border-radius: 18px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .views__link .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+}
+
+/* ---------- the views ---------- */
+/* the formats: plain words here, no frame (a framed word beside a framed button reads as one more button: the design
+   tool's trial, LOG ENTRY 245), at the 16 px floor of main text (SCREEN_RULE; site.css draws a framed 12.5 px badge elsewhere) */
+.view .material__meta {
+  font-size: 1rem;
+}
+
+.unit-page .kind {
+  padding: 0;
+  border: 0;
+  color: var(--color-text-muted);
+  font-size: inherit;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+/* the titles grow with the screen (SCREEN_RULE §3: 18 px advised from a tablet, 20 px from a desktop) */
+@media (min-width: 48rem) {
+  .view .material__title {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 100rem) {
+  .view .material__title {
+    font-size: 1.25rem;
+  }
+
+  .view .lesson-row .material__title {
+    font-size: 1.4rem;
+  }
+}
+
+.view {
+  margin-top: 1.75rem;
+  scroll-margin-top: 5rem; /* without scripting a view link jumps here: the sticky row must not cover the heading */
+}
+
+.view__title {
+  margin: 0 0 0.6rem;
+}
+
+.view__lead {
+  margin: 0 0 0.6rem;
+  color: var(--color-text-muted);
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+  color: var(--color-text-muted);
+  font-weight: 800;
+}
+
+.view__title + .group-title,
+.view__lead + .group-title {
+  margin-top: 0.4rem;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 1.5px var(--color-border);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* a lesson: its number in the hero colours, its title, one wide action */
+.lesson-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem 1rem 1.35rem;
+  overflow: hidden;
+  border: var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.lesson-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.5rem;
+  background: var(--hero-bg);
+}
+
+.lesson-row__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: var(--radius-md);
+  background: var(--hero-bg);
+  color: var(--color-on-hero);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.lesson-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.lesson-row .material__title {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.lesson-row__go {
+  flex: none;
+  min-height: 3rem;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 40rem) {
+  .lesson-row {
+    flex-wrap: wrap;
+    gap: 0.65rem 0.8rem;
+    padding: 0.8rem 0.85rem 0.85rem 1.05rem;
+  }
+
+  .lesson-row__num {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.35rem;
+  }
+
+  .lesson-row .material__title {
+    font-size: 1.15rem;
+  }
+
+  .lesson-row__go {
+    width: 100%;
+  }
+}
+
+/* a practice test: a card with its actions (on screen; on paper for a record set) */
+.test-card {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+}
+
+/* from a tablet on, the test cards stand side by side, as on the board (the design tool's trial, LOG ENTRY 245) */
+@media (min-width: 48rem) {
+  .view--alistirmalar > .view__list--tiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  }
+}
+
+/* a deck, a sheet: one compact row */
+.view-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.view-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-link);
+}
+
+.view-row__icon .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.view-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* a title is also a link: its tap area reaches the 44 px floor (SCREEN_RULE §2) without moving anything around it */
+.view .material__title a {
+  display: inline-block;
+  padding-block: 0.75rem;
+  margin-block: -0.75rem;
+}
+
+.view-row .material__title {
+  font-family: var(--font-body);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.view-row__go {
+  flex: none;
+}
+
+@media (max-width: 30rem) {
+  .view-row {
+    gap: 0.6rem;
+    padding: 0.6rem 0.65rem;
+  }
+
+  .view-row__icon {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .view-row__icon .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+}
+
+/* the sheets practised on paper: under their own small heading, lighter than a test card */
+.paper-block {
+  margin-top: 1.25rem;
+}
+
+.paper-block .view-row {
+  border-style: dashed;
+  border-color: var(--color-border);
+}
+
+.paper-block__title .icon {
+  color: var(--color-link);
+}
+
+/* a sound or a video: the player in place, as in the block that stood at the top of a unit */
+.media-card__board {
+  display: none;
+}
+
+/* the "next" strip under every view but the last */
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  margin-top: 1.5rem;
+  padding: 0.6rem 0.7rem 0.6rem 1.2rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+  color: var(--color-link);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.next:hover {
+  text-decoration: underline;
+}
+
+.next__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.next__arrow .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* ---------- scripting on: one view at a time; the row names it, so its heading is for screen readers only ---------- */
+html:not(.no-js) .view {
+  display: none;
+  margin-top: 0.35rem;
+}
+
+html:not(.no-js) .view.is-open {
+  display: block;
+}
+
+html:not(.no-js) .views-body--row .view__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html:not(.no-js) .views-body:not(.views-body--row) .view {
+  margin-top: 1.25rem;
+}
+
+/* ---------- board mode: the same views enlarged for far reading (SCREEN_RULE §3: main text ≥ 44 px at 1080, buttons ≥ 64 px).
+   1rem = 28 px; a title 1.6rem = 44.8 px. No paper-only row, no answer key, no "next" strip, no inline player (a sound or a
+   video opens on its own page). The © line stays (his ruling of v1.29; flexed for the lesson page only). ---------- */
+.board-bar {
+  display: none;
+}
+
+html[data-board] {
+  font-size: 175%;
+}
+
+html[data-board] .unit-head-row,
+html[data-board] .next,
+html[data-board] .paper-block,
+html[data-board] .test-card__paper,
+html[data-board] .podcast,
+html[data-board] .media-card__player,
+html[data-board] .view .material__meta,
+html[data-board] .view .material__note,
+html[data-board] .view__lead,
+html[data-board] .views--page-only,
+html[data-board] .views__item--page-only,
+html[data-board] .view--page-only,
+html[data-board] .views__count--page {
+  display: none;
+}
+
+html[data-board] .views__count--board {
+  display: inline-grid;
+}
+
+html[data-board] .board-bar {
+  display: block;
+  padding: 0.4rem 0;
+  background-image: var(--hero-bg);
+  color: var(--color-on-hero);
+}
+
+html[data-board] .board-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+html[data-board] .board-bar__unit {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+html[data-board] .board-bar__place {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+html[data-board] .btn {
+  min-height: 2.4rem;
+}
+
+html[data-board] .board-bar__back:focus-visible {
+  outline-color: var(--color-on-hero);
+}
+
+html[data-board] .views {
+  margin-top: 0.4rem;
+}
+
+html[data-board] .views__link {
+  min-height: 3rem;
+}
+
+html[data-board] .view .material__title,
+html[data-board] .view .lesson-row .material__title {
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+/* a title is also a link: 64 px tall at least on the board, like every other thing to tap there */
+html[data-board] .view .material__title a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  margin-block: 0;
+}
+
+html[data-board] .brand {
+  min-height: 2.4rem;
+}
+
+/* the projection shows the unit only (SCREEN_RULE §3: at most ten lines on the first board screen); the footer stays on the page */
+html[data-board] .site-footer {
+  display: none;
+}
+
+html[data-board] .view__list--tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+}
+
+html[data-board] .lesson-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+html[data-board] .lesson-row__go {
+  width: 100%;
+}
+
+html[data-board] .media-card__board {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+html[data-board] .media-card .material__head > div {
+  flex: 1;
+}

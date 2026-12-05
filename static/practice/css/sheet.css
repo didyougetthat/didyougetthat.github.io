@@ -1,0 +1,99 @@
+/* A record set's page (PLAN.md §2g; practice/templates/practice/sheet.html, practice/static/practice/js/sheet.js).
+   Colours only through the theme's tokens (core/static/core/css/themes.css). The look is his at the stage 3 teacher check. */
+
+.sheet__start .sheet__printed { font-weight: 600; margin: 0 0 .25rem; }
+
+.sheet__screen { display: grid; gap: 1.25rem; margin: 1rem 0 1.5rem; }
+.sheet__screen[hidden] { display: none; }
+/* whatever the player hides stays hidden, whatever display its own rule gives it — a `.btn` included (Fable's read F1) */
+.sheet [hidden] { display: none !important; }
+.sheet__heading { margin: 0; font-size: 1.25rem; }
+
+.sheet__section { display: grid; gap: .75rem; padding: 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+/* The instruction in a frame of its own, apart from the text and the questions (his word of 2026-11-29). */
+.sheet__instruction { margin: 0; font-weight: 600; padding: .6rem .9rem; border: 1px solid var(--color-primary); border-left-width: 5px; border-radius: var(--radius-md); background: var(--color-surface); }
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  .sheet__instruction { background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface)); }
+}
+.sheet__label { margin: 0; font-size: .8rem; color: var(--color-text-muted); }
+.sheet__label-code { font-weight: 600; }
+
+/* A reading text larger than the options, its paragraphs clearly apart, its title bold (his look of 2026-11-29). */
+.sheet__text { padding: .75rem 1rem; background: var(--color-surface-alt); border-radius: var(--radius-md); line-height: 1.7; font-size: 1.2em; }
+.sheet__text p { margin: 0 0 1em; }
+.sheet__title { font-weight: 700; }
+.sheet__text p:last-child { margin-bottom: 0; }
+.sheet__text--earlier { opacity: .9; }
+.sheet__gap { letter-spacing: .05em; }
+.sheet__example { margin: 0; font-style: italic; }
+.sheet__example-answer { font-style: normal; font-weight: 600; text-decoration: underline; }
+
+/* The box: kept in view while its items are answered (a printed part per screen keeps it near them). */
+.sheet__box { display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem; background: var(--color-surface-alt); border: 1px dashed var(--color-border); border-radius: var(--radius-md); position: sticky; top: .5rem; z-index: 1; }
+.sheet__entry { display: inline-flex; align-items: baseline; gap: .35rem; min-height: 2.5rem; padding: .35rem .7rem; font: inherit; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-pill); cursor: pointer; }
+.sheet__entry-key { font-weight: 700; }
+.sheet__entry.is-used { opacity: .5; }
+.sheet__entry:hover, .sheet__entry:focus-visible { border-color: var(--color-primary); }
+.sheet__entry--printed { cursor: default; } /* a printed box no answer is chosen from (mc, open) */
+.sheet__entry--printed:hover { border-color: var(--color-border); }
+
+.sheet__items { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+.sheet__item { display: grid; gap: .5rem; }
+.sheet__item--in-text { gap: .25rem; }
+.sheet__item--in-text .sheet__question { display: none; }
+.sheet__item--in-text .sheet__after:not([hidden]) { display: grid; gap: .25rem; }
+.sheet__question { display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; }
+.sheet__question p { margin: 0; }
+.sheet__number { font-weight: 700; }
+/* The stem bold, the options plain, as an LGS booklet prints it (his ruling of 2026-11-29, «Kök kalın olsun»). A word the record
+   marks bold inside a stem (rule §5 `{{x}}`: "Look at the word in bold") keeps standing out: a coloured ground behind it. An
+   underlined word (`[[x]]`) stays underlined; the answer a pupil places in a stem's gap stays plain. */
+.sheet__stem { font-weight: 700; }
+.sheet__stem strong { padding: 0 .2em; border-radius: .2em; background: var(--color-surface-alt); }
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  .sheet__stem strong { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+}
+.sheet__stem .sheet__slot { font-weight: 400; }
+.sheet__context { flex-basis: 100%; white-space: normal; }
+
+.sheet__options { display: grid; gap: .4rem; }
+.sheet__option, .sheet__slot, .sheet__place { min-height: 2.5rem; padding: .4rem .75rem; font: inherit; text-align: left; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; }
+.sheet__slot { display: inline-flex; gap: .3rem; align-items: baseline; min-width: 6rem; }
+.sheet__text .sheet__slot, .sheet__stem .sheet__slot { min-height: 0; padding: .05rem .5rem; margin: 0 .15rem; }
+.sheet__context--in-text { margin: 0; }
+.sheet__slot-number, .sheet__place-number { font-weight: 700; }
+.sheet__places { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.sheet__place { width: 100%; }
+.sheet__place--given { display: block; padding: .4rem .75rem; color: var(--color-text-muted); border: 1px solid transparent; }
+
+.sheet__option.is-chosen, .sheet__slot.is-filled, .sheet__place.is-filled { border-color: var(--color-primary); }
+.sheet__slot.is-active, .sheet__place.is-active { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+/* The text's own colour on the light green and red grounds: site.css's answer sheet of a PDF test shares the class name
+   `.sheet__option` and paints a pressed option's letters white (his report of 2026-11-29: not readable). */
+.sheet__option.is-right { border-color: var(--color-correct); background: var(--color-correct-bg); color: var(--color-text); }
+.sheet__item.is-wrong .sheet__option.is-chosen, .sheet__slot.is-wrong, .sheet__item.is-wrong .sheet__place.is-filled { border-color: var(--color-wrong); background: var(--color-wrong-bg); color: var(--color-text); }
+.sheet__slot.is-correct, .sheet__item.is-correct .sheet__place.is-filled { border-color: var(--color-correct); background: var(--color-correct-bg); }
+[aria-disabled="true"] { cursor: default; }
+
+.sheet__write { width: 100%; max-width: 100%; box-sizing: border-box; padding: .5rem .75rem; font: inherit; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+
+.sheet__after { display: grid; gap: .35rem; padding: .6rem .8rem; background: var(--color-surface-alt); border-radius: var(--radius-md); }
+.sheet__after[hidden] { display: none; }
+.sheet__after p { margin: 0; }
+.sheet__result { font-weight: 700; }
+.sheet__item.is-correct .sheet__result { color: var(--color-correct); }
+.sheet__item.is-wrong .sheet__result, .sheet__item.is-blank .sheet__result { color: var(--color-wrong); }
+.sheet__samples ul { margin: .25rem 0 0; padding-left: 1.2rem; }
+.sheet__samples-title { font-weight: 600; }
+
+.sheet__check { display: flex; justify-content: flex-end; }
+.sheet__summary { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+.sheet__summary th, .sheet__summary td { padding: .35rem .5rem; text-align: left; border-bottom: 1px solid var(--color-divider); }
+.sheet__pdfs { display: grid; gap: .5rem; margin: 1rem 0; }
+.sheet__pdf { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0; }
+.sheet__pdf-title { font-weight: 600; }
+
+@media (max-width: 40rem) {
+  .sheet__section { padding: .75rem; }
+  .sheet__box { position: static; }
+}
